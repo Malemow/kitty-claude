@@ -10,7 +10,7 @@ description: 在 kitty 側邊窗格用 kitten ssh 連到遠端主機並操作，
 ## 執行指令
 
 ```bash
-/usr/bin/python3 ~/.config/kitty/claude_ssh.py root@host 'systemctl status nginx --no-pager'
+/usr/bin/python3 "${CLAUDE_SKILL_DIR}/scripts/claude_ssh.py" root@host 'systemctl status nginx --no-pager'
 ```
 
 - 第一次會在你目前的 kitty 視窗、同一個分頁的右側分割出窗格（不是開新視窗），並執行 `kitten ssh root@host`，之後同一個目的地重複使用該窗格。
@@ -25,7 +25,7 @@ description: 在 kitty 側邊窗格用 kitten ssh 連到遠端主機並操作，
 ## 查看畫面
 
 ```bash
-/usr/bin/python3 ~/.config/kitty/claude_ssh.py root@host --read
+/usr/bin/python3 "${CLAUDE_SKILL_DIR}/scripts/claude_ssh.py" root@host --read
 ```
 
 ## 遇到狀況
@@ -36,7 +36,7 @@ description: 在 kitty 側邊窗格用 kitten ssh 連到遠端主機並操作，
 | 指令還在窗格裡執行 | 沒有被中止。用 `--read` 確認進度，不要重送 |
 | 窗格正在執行別的程式 | 可能是使用者在用，或上個指令沒結束。先 `--read`，不要強行輸入 |
 | 窗格已關閉 | 連線失敗或中斷。再執行一次會重新連線；連續失敗就回報 |
-| 無法控制 kitty | 請使用者完全結束 kitty 再重開。不要改用一般 ssh 繞過 |
+| 無法控制 kitty | 請使用者確認 `kitty.conf` 有 `allow_remote_control socket-only` 和 `listen_on unix:${TMPDIR}/kitty-claude`，再完全結束 kitty 重開。不要改用一般 ssh 繞過 |
 
 ## 原則
 

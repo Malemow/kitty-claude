@@ -5,7 +5,7 @@
 | 檔案 | 功能 |
 |---|---|
 | `claude_sidebar.py` | 右側側邊欄：列出所有 Claude Code session 的狀態、skills、程序和 port，點一下跳到該視窗 |
-| `claude_ssh.py` + `skills/kitty-ssh` | Claude 要連遠端主機時，自動在右側分割窗格跑 `kitten ssh` 並在裡面操作，過程看得到 |
+| `skills/kitty-ssh` | Claude 要連遠端主機時，自動在右側分割窗格跑 `kitten ssh` 並在裡面操作，過程看得到 |
 
 ## 需求
 
@@ -16,12 +16,17 @@
 
 ## 安裝
 
-在 clone 下來的資料夾裡執行：
+SSH 窗格（skill，需要 Node.js）：
 
 ```bash
-mkdir -p ~/.config/kitty ~/.claude/skills
-cp claude_sidebar.py claude_ssh.py ~/.config/kitty/
-cp -R skills/kitty-ssh ~/.claude/skills/
+npx skills add Malemow/kitty-claude -s kitty-ssh -g -a claude-code
+```
+
+側邊欄：
+
+```bash
+mkdir -p ~/.config/kitty
+curl -fsSL https://raw.githubusercontent.com/Malemow/kitty-claude/main/claude_sidebar.py -o ~/.config/kitty/claude_sidebar.py
 ```
 
 在 `~/.config/kitty/kitty.conf` 加上：
@@ -33,7 +38,7 @@ enabled_layouts splits,stack
 # cmd+b 開關側邊欄
 map cmd+b launch --type=background --allow-remote-control /bin/sh -c 'exec /usr/bin/python3 "$HOME/.config/kitty/claude_sidebar.py" --toggle'
 
-# claude_ssh.py 用；只裝側邊欄的話不需要這兩行
+# SSH 窗格用；只裝側邊欄的話不需要這兩行
 allow_remote_control socket-only
 listen_on unix:${TMPDIR}/kitty-claude
 ```
@@ -59,11 +64,15 @@ session 檔是 Claude Code 的內部格式，日後改版可能會讓側邊欄�
 裝好 skill 後直接跟 Claude 說「到 user@host 看一下 nginx 狀態」即可。也可以在 kitty 裡手動執行：
 
 ```bash
-/usr/bin/python3 ~/.config/kitty/claude_ssh.py user@host 'uptime'
-/usr/bin/python3 ~/.config/kitty/claude_ssh.py user@host --read
+/usr/bin/python3 ~/.claude/skills/kitty-ssh/scripts/claude_ssh.py user@host 'uptime'
+/usr/bin/python3 ~/.claude/skills/kitty-ssh/scripts/claude_ssh.py user@host --read
 ```
 
 - 同一個分頁裡，同一台主機會重複使用同一個窗格。
 - 密碼、host key 確認和 sudo 由你自己在窗格裡輸入。
 - 遠端 shell 要是 bash、zsh 或 fish（需要 kitty shell integration）。
 - Claude 會用你的權限在遠端執行指令，請留意 Claude Code 的權限設定。
+
+## 授權
+
+[MIT](LICENSE)
